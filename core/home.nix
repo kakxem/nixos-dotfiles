@@ -19,6 +19,7 @@ let
   };
 
   desktopShellHomeModules = {
+    dux = [ ../modules/apps/home/desktop-shells/dux.nix ];
     noctalia = [ ../modules/apps/home/desktop-shells/noctalia.nix ];
   };
 

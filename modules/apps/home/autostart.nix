@@ -1,7 +1,7 @@
-{ ... }:
+{ lib, ... }:
 
-{
-  xdg.configFile = {
+let
+  desktopFiles = {
     "autostart/brave-origin.desktop".text = ''
       [Desktop Entry]
       Type=Application
@@ -37,5 +37,19 @@
       Terminal=false
       Categories=Network;InstantMessaging;Chat;
     '';
+  };
+
+  desktopId = file: lib.removeSuffix ".desktop" (lib.removePrefix "autostart/" file);
+in
+{
+  options.autostart.apps = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    readOnly = true;
+    description = "Desktop ids of the apps this module starts.";
+  };
+
+  config = {
+    xdg.configFile = desktopFiles;
+    autostart.apps = map desktopId (lib.attrNames desktopFiles);
   };
 }
