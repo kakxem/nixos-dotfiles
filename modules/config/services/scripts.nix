@@ -13,6 +13,10 @@
       REBUILD_ACTION="switch"
       ORIGINAL_ARGS=("$@")
 
+      if [ "''${REBUILD_LEGACY:-0}" != "1" ] && NIX_REBUILD_BIN="$(command -v nix-rebuild)"; then
+        exec "$NIX_REBUILD_BIN" system "''${ORIGINAL_ARGS[@]}"
+      fi
+
       section() {
         echo
         echo "== $1 =="
@@ -164,6 +168,10 @@
       if [ "$EUID" -eq 0 ]; then
         echo "rebuild-home: this script should be run as your regular user, not as root." >&2
         exit 1
+      fi
+
+      if [ "''${REBUILD_LEGACY:-0}" != "1" ] && NIX_REBUILD_BIN="$(command -v nix-rebuild)"; then
+        exec "$NIX_REBUILD_BIN" home "$@"
       fi
 
       FLAKE_PATH="$HOME/.config/nixos-dotfiles"

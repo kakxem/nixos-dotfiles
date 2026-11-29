@@ -90,7 +90,7 @@ nix-rebuild locks     # put a saved flake.lock back and rebuild with it
 
 `nix-rebuild home` runs as your regular user. `nix-rebuild system` re-executes itself under `sudo`, so its whole interface runs as root.
 
-*Note: The older `rebuild-system` and `rebuild-home` scripts are still installed from `modules/config/services/scripts.nix`. They are legacy scripts, but they still work if `nix-rebuild` breaks or something else fails.*
+*Note: The older `rebuild-system` and `rebuild-home` scripts are still installed from `modules/config/services/scripts.nix`. They hand the rebuild to `nix-rebuild` when it is on your `PATH`, so a run they start is recorded too; `REBUILD_LEGACY=1 rebuild-<scope>` keeps their own implementation, which is the fallback if `nix-rebuild` breaks.*
 
 ### Switching Desktops
 The desktop environment is managed through the `desktop` variable in `vars.nix`. 
