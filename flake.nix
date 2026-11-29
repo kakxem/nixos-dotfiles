@@ -43,9 +43,10 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     # Hermes agent
+    # patchelf 0.19.2 from hermes' lockfile; drop when hermes-agent#152542 merges
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
     };
 
     # User Package Management
@@ -71,6 +72,12 @@
 
     # Noctalia
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
+
+    # Dux Modular Shell (DMS)
+    dux = {
+      url = "github:duxlabs-dev/dux-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # GameSir controller
     gamesir-nix = {
