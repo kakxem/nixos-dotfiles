@@ -104,6 +104,9 @@ nix-rebuild system
 nix-rebuild home
 ```
 
+### Switching desktop shells
+Hyprland, Niri and Umbriel use the `desktopShell` variable in `vars.nix`. Set it to `"dux"` or `"noctalia"`, then apply the change with `nix-rebuild home`. GNOME and KDE do not use this variable.
+
 ### Hardware Selection
 The GPU vendor is managed through the `gpu` variable in `vars.nix`.
 

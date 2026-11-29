@@ -12,11 +12,29 @@ with lib;
 let
   # Active color palette (semantic keys resolved from theme/palettes.nix)
   p = palettes.${palette};
+
+  workspaceBinds = lib.listToAttrs (
+    lib.concatMap (
+      index:
+      let
+        key = toString index;
+      in
+      [
+        {
+          name = "Mod+${key}";
+          value.action.focus-workspace = index;
+        }
+        {
+          name = "Mod+Shift+${key}";
+          value.action.move-column-to-workspace = index;
+        }
+      ]
+    ) (lib.range 1 9)
+  );
 in
 {
   imports = [
     inputs.niri.homeModules.niri
-    ../../apps/home/noctalia.nix
     ../../apps/home/screenshots-wlr.nix
   ];
 
@@ -46,8 +64,6 @@ in
     playerctl
   ];
 
-  # Cursor: prefer declarative control via niri-flake/Home Manager.
-  # DMS' settings UI doesn't reliably apply cursor changes live.
   programs.niri.settings.cursor = {
     theme = "Adwaita";
     size = 16;
@@ -83,19 +99,17 @@ in
     };
   };
 
-  # Supervise Noctalia with systemd so it comes back after its known crashes.
   programs.niri.settings.spawn-at-startup = [ ];
 
   programs.niri.settings.binds = {
     "Mod+Space" = {
       hotkey-overlay.title = "Launcher";
-      action.spawn = [
-        "noctalia"
-        "msg"
-        "panel-toggle"
-        "launcher"
-      ];
+      action.spawn = config.desktopShell.commands.launcher;
     };
+
+    "Mod+Return".action.spawn = [ "ghostty" ];
+    "Mod+Q".action.close-window = [ ];
+    "Mod+O".action.toggle-overview = [ ];
 
     "Print".action.spawn = [ "screenshot-full" ];
 
@@ -110,17 +124,8 @@ in
     # OCR: select a screen region and copy the extracted text to the clipboard.
     "XF86Tools".action.spawn = [ "screenshot-ocr" ];
 
-    "Mod+S".action.spawn = [
-      "noctalia"
-      "msg"
-      "panel-toggle"
-      "control-center"
-    ];
-    "Mod+Comma".action.spawn = [
-      "noctalia"
-      "msg"
-      "settings-toggle"
-    ];
+    "Mod+S".action.spawn = config.desktopShell.commands.controlCenter;
+    "Mod+Comma".action.spawn = config.desktopShell.commands.settings;
 
     "Mod+WheelScrollDown" = {
       cooldown-ms = 150;
@@ -142,21 +147,22 @@ in
       action.focus-workspace-up = [ ];
     };
 
-    "XF86AudioRaiseVolume".action.spawn = [
-      "noctalia"
-      "msg"
-      "volume-increase"
-    ];
-    "XF86AudioLowerVolume".action.spawn = [
-      "noctalia"
-      "msg"
-      "volume-decrease"
-    ];
-    "XF86AudioMute".action.spawn = [
-      "noctalia"
-      "msg"
-      "volume-mute-output"
-    ];
+    "XF86AudioRaiseVolume" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.volumeUp;
+    };
+    "XF86AudioLowerVolume" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.volumeDown;
+    };
+    "XF86AudioMute" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.volumeMute;
+    };
+    "XF86AudioMicMute" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.micMute;
+    };
     "XF86AudioPlay".action.spawn = [
       "playerctl"
       "play-pause"
@@ -173,17 +179,20 @@ in
       "playerctl"
       "previous"
     ];
-    "XF86MonBrightnessUp".action.spawn = [
-      "noctalia"
-      "msg"
-      "raise-brightness"
-    ];
-    "XF86MonBrightnessDown".action.spawn = [
-      "noctalia"
-      "msg"
-      "lower-brightness"
-    ];
-  };
+    "XF86MonBrightnessUp" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.brightnessUp;
+    };
+    "XF86MonBrightnessDown" = {
+      allow-when-locked = true;
+      action.spawn = config.desktopShell.commands.brightnessDown;
+    };
+
+    "Mod+Escape".action.spawn = config.desktopShell.commands.lock;
+    "Mod+Shift+Escape".action.spawn = config.desktopShell.commands.powerMenu;
+    "Mod+Shift+E".action.quit = [ ];
+  }
+  // workspaceBinds;
 
   programs.niri.settings.outputs = {
     "DP-3" = {
@@ -235,16 +244,6 @@ in
       clip-to-geometry = true;
     }
     {
-      matches = [ { app-id = "dev.noctalia.Noctalia.Settings"; } ];
-      open-floating = true;
-      default-column-width = {
-        fixed = 1080;
-      };
-      default-window-height = {
-        fixed = 920;
-      };
-    }
-    {
       matches = [
         {
           app-id = "steam";
@@ -258,14 +257,10 @@ in
       };
       open-focused = false;
     }
-  ];
+  ]
+  ++ config.desktopShell.niri.windowRules;
 
-  programs.niri.settings.layer-rules = [
-    {
-      matches = [ { namespace = "^noctalia-backdrop"; } ];
-      place-within-backdrop = true;
-    }
-  ];
+  programs.niri.settings.layer-rules = config.desktopShell.niri.layerRules;
 
   programs.niri.settings.debug.honor-xdg-activation-with-invalid-serial = [ ];
 

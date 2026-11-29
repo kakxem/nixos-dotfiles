@@ -8,6 +8,7 @@
   imports = [
     ./autostart.nix
     ./brave.nix
+    ./desktop-shells
     ./mime-apps.nix
     ./terminal
     ./editors

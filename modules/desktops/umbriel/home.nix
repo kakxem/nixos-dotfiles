@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   palette,
   palettes,
@@ -8,6 +10,7 @@
 let
   # Active color palette (semantic keys resolved from theme/palettes.nix)
   p = palettes.${palette};
+  shellCommand = name: lib.escapeShellArgs config.desktopShell.commands.${name};
 
   # Umbriel colors are #RRGGBBAA; the palette stores #RRGGBB.
   rgba = color: alpha: "${color}${alpha}";
@@ -71,7 +74,7 @@ let
     numlock_toggle = true
 
     [input.focus]
-    follows_mouse = false
+    follows_mouse = "off"
     hover_raises = false
 
     [input.mouse]
@@ -95,21 +98,24 @@ let
 
     # Applications and session
     "Mod+Return" = { action = "spawn ghostty", repeat = false }
-    "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+    "Mod+Space" = { action = "spawn ${shellCommand "launcher"}", repeat = false }
     "Mod+Q" = { action = "window-close", repeat = false }
-    "Mod+Escape" = "session-quit"
-    "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+    "Mod+Escape" = { action = "spawn ${shellCommand "lock"}", repeat = false }
+    "Mod+Shift+Escape" = { action = "spawn ${shellCommand "powerMenu"}", repeat = false }
+    "Mod+Shift+E" = "session-quit"
+    "Mod+Ctrl+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
-    # Media and brightness, routed through Noctalia so its OSDs show.
-    "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
-    "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
-    "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+    # Media and brightness, routed through the active shell so its OSDs show.
+    "XF86AudioRaiseVolume" = { action = "spawn ${shellCommand "volumeUp"}", allow_when_locked = true }
+    "XF86AudioLowerVolume" = { action = "spawn ${shellCommand "volumeDown"}", allow_when_locked = true }
+    "XF86AudioMute" = { action = "spawn ${shellCommand "volumeMute"}", allow_when_locked = true, repeat = false }
+    "XF86AudioMicMute" = { action = "spawn ${shellCommand "micMute"}", allow_when_locked = true, repeat = false }
     "XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false }
     "XF86AudioPause" = { action = "spawn playerctl play-pause", allow_when_locked = true, repeat = false }
     "XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
     "XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
-    "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
-    "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+    "XF86MonBrightnessUp" = { action = "spawn ${shellCommand "brightnessUp"}", allow_when_locked = true }
+    "XF86MonBrightnessDown" = { action = "spawn ${shellCommand "brightnessDown"}", allow_when_locked = true }
 
     # Screenshots and OCR
     "Print" = { action = "spawn screenshot-full", repeat = false }
@@ -144,8 +150,8 @@ let
     "Mod+Equal" = "window-modify-primary-extent +0.02"
     "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
     "Mod+O" = { action = "overview-toggle", repeat = false }
-    "Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
-    "Mod+Comma" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+    "Mod+S" = { action = "spawn ${shellCommand "controlCenter"}", repeat = false }
+    "Mod+Comma" = { action = "spawn ${shellCommand "settings"}", repeat = false }
 
     # Layouts: one per workspace, switchable at runtime.
     "Mod+Alt+1" = "workspace-set-layout scrolling"
@@ -186,16 +192,6 @@ let
     blur = true
 
     [[window_rule]]
-    match.app_id = "^dev[.]noctalia[.]Noctalia([.]Settings)?$"
-    default_floating = true
-    default_floating_size_px = { width = 1080, height = 920 }
-
-    [[window_rule]]
-    match.app_id = "^dev[.]noctalia[.]UmbrielSharePicker$"
-    default_floating = true
-    default_floating_size_px = { width = 800, height = 600 }
-
-    [[window_rule]]
     match.title = "^(Picture-in-Picture|Picture in picture)$"
     default_floating = true
     default_maximize = false
@@ -207,17 +203,7 @@ let
     default_focused = false
     default_pinned = true
 
-    # Noctalia draws its own surfaces; bars and desktop widgets keep the cached
-    # wallpaper blur, panels blur the live content behind them.
-    [[layer_rule]]
-    match.namespace = "^noctalia-"
-    blur = true
-    blur_ignore_alpha = 0.5
-    blur_popups = true
-
-    [[layer_rule]]
-    match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)"
-    blur_optimized = false
+    ${config.desktopShell.umbriel.extraConfig}
 
     [hot_corners.top_left]
     enabled = true
@@ -232,10 +218,7 @@ let
   '';
 in
 {
-  imports = [
-    ../../apps/home/noctalia.nix
-    ../../apps/home/screenshots-wlr.nix
-  ];
+  imports = [ ../../apps/home/screenshots-wlr.nix ];
 
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     Unit = {

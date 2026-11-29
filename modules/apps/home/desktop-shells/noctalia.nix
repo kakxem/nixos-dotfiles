@@ -83,6 +83,112 @@ in
 {
   imports = [ inputs.noctalia.homeModules.default ];
 
+  desktopShell.commands = {
+    launcher = [
+      "noctalia"
+      "msg"
+      "panel-toggle"
+      "launcher"
+    ];
+    controlCenter = [
+      "noctalia"
+      "msg"
+      "panel-toggle"
+      "control-center"
+    ];
+    settings = [
+      "noctalia"
+      "msg"
+      "settings-toggle"
+    ];
+    volumeUp = [
+      "noctalia"
+      "msg"
+      "volume-up"
+    ];
+    volumeDown = [
+      "noctalia"
+      "msg"
+      "volume-down"
+    ];
+    volumeMute = [
+      "noctalia"
+      "msg"
+      "volume-mute"
+    ];
+    micMute = [
+      "noctalia"
+      "msg"
+      "mic-mute"
+    ];
+    lock = [
+      "noctalia"
+      "msg"
+      "session"
+      "lock"
+    ];
+    powerMenu = [
+      "noctalia"
+      "msg"
+      "panel-toggle"
+      "session"
+    ];
+    brightnessUp = [
+      "noctalia"
+      "msg"
+      "brightness-up"
+    ];
+    brightnessDown = [
+      "noctalia"
+      "msg"
+      "brightness-down"
+    ];
+  };
+
+  desktopShell.niri = {
+    windowRules = [
+      {
+        matches = [ { app-id = "dev.noctalia.Noctalia.Settings"; } ];
+        open-floating = true;
+        default-column-width = {
+          fixed = 1080;
+        };
+        default-window-height = {
+          fixed = 920;
+        };
+      }
+    ];
+
+    layerRules = [
+      {
+        matches = [ { namespace = "^noctalia-backdrop"; } ];
+        place-within-backdrop = true;
+      }
+    ];
+  };
+
+  desktopShell.umbriel.extraConfig = ''
+    [[window_rule]]
+    match.app_id = "^dev[.]noctalia[.]Noctalia([.]Settings)?$"
+    default_floating = true
+    default_floating_size_px = { width = 1080, height = 920 }
+
+    [[window_rule]]
+    match.app_id = "^dev[.]noctalia[.]UmbrielSharePicker$"
+    default_floating = true
+    default_floating_size_px = { width = 800, height = 600 }
+
+    [[layer_rule]]
+    match.namespace = "^noctalia-"
+    blur = true
+    blur_ignore_alpha = 0.5
+    blur_popups = true
+
+    [[layer_rule]]
+    match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)"
+    blur_optimized = false
+  '';
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;

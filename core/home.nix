@@ -5,6 +5,7 @@
 {
   user,
   desktop,
+  desktopShell,
   ...
 }:
 
@@ -16,12 +17,23 @@ let
     niri = [ ../modules/desktops/niri/home.nix ];
     umbriel = [ ../modules/desktops/umbriel/home.nix ];
   };
+
+  desktopShellHomeModules = {
+    noctalia = [ ../modules/apps/home/desktop-shells/noctalia.nix ];
+  };
+
+  shellDesktops = [
+    "hyprland"
+    "niri"
+    "umbriel"
+  ];
 in
 {
   imports = [
     ../modules/apps/home
     ../modules/config/theming/home.nix
   ]
+  ++ (if builtins.elem desktop shellDesktops then desktopShellHomeModules.${desktopShell} else [ ])
   ++ (desktopHomeModules.${desktop} or [ ]);
 
   home = {
