@@ -96,9 +96,26 @@ in
 
     xdg.portal = {
       enable = true;
+      # Setting this replaces the packaged config, so list every backend; kde is
+      # what feeds Chromium its accent.
+      config.niri = {
+        default = [
+          "gnome"
+          "gtk"
+        ];
+        "org.freedesktop.impl.portal.Settings" = [
+          "kde"
+          "gnome"
+          "gtk"
+        ];
+        "org.freedesktop.impl.portal.Access" = "gtk";
+        "org.freedesktop.impl.portal.Notification" = "gtk";
+        "org.freedesktop.impl.portal.Secret" = "gnome-keyring";
+      };
       extraPortals = [
         pkgs.xdg-desktop-portal-gtk
         pkgs.xdg-desktop-portal-wlr
+        pkgs.kdePackages.xdg-desktop-portal-kde
       ];
     };
   };
