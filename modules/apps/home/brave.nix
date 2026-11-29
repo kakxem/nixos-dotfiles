@@ -9,10 +9,20 @@ let
   braveOriginLauncher = pkgs.writeShellScript "brave-origin-qt-launcher" ''
     brave_preferences=${pkgs.lib.escapeShellArg "${config.home.homeDirectory}/.config/BraveSoftware/Brave-Origin/Default/Preferences"}
     brave_profile_dir="$(${pkgs.coreutils}/bin/dirname "$brave_preferences")"
-    brave_uid="$(${pkgs.coreutils}/bin/id -u)"
+    brave_user_data_dir="$(${pkgs.coreutils}/bin/dirname "$brave_profile_dir")"
+
+    # The process name is truncated, so the SingletonLock pid is the only
+    # reliable check; a pref write while Brave runs is lost on exit.
+    brave_running=false
+    if [ -L "$brave_user_data_dir/SingletonLock" ]; then
+      brave_lock_pid="$(${pkgs.coreutils}/bin/readlink "$brave_user_data_dir/SingletonLock" 2>/dev/null | ${pkgs.gnused}/bin/sed 's/.*-//')"
+      if [ -n "$brave_lock_pid" ] && kill -0 "$brave_lock_pid" 2>/dev/null; then
+        brave_running=true
+      fi
+    fi
 
     # Update the profile only while Brave Origin is not running.
-    if ! ${pkgs.procps}/bin/pgrep -u "$brave_uid" -x brave-origin >/dev/null 2>&1; then
+    if [ "$brave_running" = false ]; then
       ${pkgs.coreutils}/bin/mkdir -p "$brave_profile_dir"
 
       if [ -f "$brave_preferences" ]; then
