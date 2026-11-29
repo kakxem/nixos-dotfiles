@@ -3,6 +3,7 @@
 #
 
 {
+  config,
   lib,
   pkgs,
   inputs,
@@ -16,6 +17,7 @@ let
   # Palette color as Hyprland rgba(RRGGBBAA).
   c = hex: alpha: "rgba(${lib.removePrefix "#" hex}${alpha})";
   p = palettes.${palette};
+  shellCommand = name: lib.escapeShellArgs config.desktopShell.commands.${name};
   # The session runs the flake's Hyprland, so plugins must be built against it.
   hyprlandPkg = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
   # Niri-like scrolling overview, built against the pinned Hyprland.
@@ -50,7 +52,7 @@ let
     {
       _args = [
         "SUPER + RETURN"
-        (lua ''hl.dsp.exec_cmd("alacritty")'')
+        (lua ''hl.dsp.exec_cmd("ghostty")'')
       ];
     }
     {
@@ -63,6 +65,18 @@ let
       _args = [
         "SUPER + F6"
         (lua "hl.dsp.exit()")
+      ];
+    }
+    {
+      _args = [
+        "SUPER + ESCAPE"
+        (lua ''hl.dsp.exec_cmd("${shellCommand "lock"}")'')
+      ];
+    }
+    {
+      _args = [
+        "SUPER + SHIFT + ESCAPE"
+        (lua ''hl.dsp.exec_cmd("${shellCommand "powerMenu"}")'')
       ];
     }
     {
@@ -92,13 +106,25 @@ let
     {
       _args = [
         "SUPER + SPACE"
-        (lua ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'')
+        (lua ''hl.dsp.exec_cmd("${shellCommand "launcher"}")'')
+      ];
+    }
+    {
+      _args = [
+        "SUPER + S"
+        (lua ''hl.dsp.exec_cmd("${shellCommand "controlCenter"}")'')
+      ];
+    }
+    {
+      _args = [
+        "SUPER + COMMA"
+        (lua ''hl.dsp.exec_cmd("${shellCommand "settings"}")'')
       ];
     }
     {
       _args = [
         "SUPER + W"
-        (lua ''hl.dsp.exec_cmd("firefox")'')
+        (lua ''hl.dsp.exec_cmd("brave-origin")'')
       ];
     }
     {
@@ -188,13 +214,13 @@ let
     {
       _args = [
         "PRINT"
-        (lua ''hl.dsp.exec_cmd("screenshot-region")'')
+        (lua ''hl.dsp.exec_cmd("screenshot-full")'')
       ];
     }
     {
       _args = [
         "SHIFT + PRINT"
-        (lua ''hl.dsp.exec_cmd("screenshot-full")'')
+        (lua ''hl.dsp.exec_cmd("screenshot-region")'')
       ];
     }
     {
@@ -222,25 +248,25 @@ let
     {
       _args = [
         "XF86AudioRaiseVolume"
-        (lua ''hl.dsp.exec_cmd("pamixer -i 5")'')
+        (lua ''hl.dsp.exec_cmd("${shellCommand "volumeUp"}")'')
       ];
     }
     {
       _args = [
         "XF86AudioLowerVolume"
-        (lua ''hl.dsp.exec_cmd("pamixer -d 5")'')
+        (lua ''hl.dsp.exec_cmd("${shellCommand "volumeDown"}")'')
       ];
     }
     {
       _args = [
         "XF86AudioMicMute"
-        (lua ''hl.dsp.exec_cmd("pamixer --default-source -m")'')
+        (lua ''hl.dsp.exec_cmd("${shellCommand "micMute"}")'')
       ];
     }
     {
       _args = [
         "XF86AudioMute"
-        (lua ''hl.dsp.exec_cmd("pamixer -t")'')
+        (lua ''hl.dsp.exec_cmd("${shellCommand "volumeMute"}")'')
       ];
     }
     {
@@ -272,14 +298,12 @@ let
 
 in
 {
-  imports = [
-    ../../apps/home/noctalia.nix
-    ../../apps/home/screenshots-wlr.nix
-  ];
+  imports = [ ../../apps/home/screenshots-wlr.nix ];
 
   # Hyprland config
   wayland.windowManager.hyprland = {
     enable = true;
+    systemd.enable = false;
     configType = "lua";
     package = null;
     portalPackage = null;
@@ -317,9 +341,6 @@ in
             function()
               hl.exec_cmd("waycorner")
               hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-              -- systemd generates app-*@autostart units from ~/.config/autostart;
-              -- the target is what starts them, as in Umbriel.
-              hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
               hl.exec_cmd("configure-gtk")
             end
           '')
@@ -432,8 +453,6 @@ in
           focus_on_activate = true;
         };
         plugin.scrolloverview = {
-          # wallpaper != 0 draws layer surfaces through the plugin and crashes
-          # Hyprland with Noctalia's wallpaper (upstream #94).
           wallpaper = 0;
           blur = false;
           gesture_distance = 300;

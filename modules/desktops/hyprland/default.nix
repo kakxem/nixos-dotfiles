@@ -43,6 +43,7 @@ lib.mkIf (config.desktop == "hyprland") {
 
   programs.hyprland = {
     enable = true;
+    withUWSM = true;
     package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     portalPackage =
       inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
@@ -64,7 +65,7 @@ lib.mkIf (config.desktop == "hyprland") {
     };
 
     displayManager.gdm.enable = true; # Display Manager
-    displayManager.defaultSession = "hyprland";
+    displayManager.defaultSession = "hyprland-uwsm";
     udisks2.enable = true;
 
     dbus.implementation = "broker";
